@@ -1,0 +1,189 @@
+{% extends "app_base.html" %}
+{% set active_page = 'guide' %}
+{% block title %}Project guide — HVA{% endblock %}
+{% block page_title %}Project guide{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <span class="eyebrow">COLLEGE PROJECT DOCUMENTATION</span>
+    <h1>High-Value Sales Aggregator</h1>
+    <p class="muted">A complete guide to the architecture, Python concepts, and academic demonstration.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Open dashboard →</a>
+  </div>
+</header>
+
+<div class="doc-layout">
+  <nav class="toc card">
+    <p class="side-label">ON THIS PAGE</p>
+    <a href="#introduction">Introduction</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#list-comprehension">List comprehensions</a>
+    <a href="#testing">Testing &amp; results</a>
+    <a href="#evaluation">Advantages &amp; limitations</a>
+    <a href="#conclusion">Future scope</a>
+  </nav>
+
+  <article class="doc-body">
+    <section class="doc-section" id="introduction">
+      <span class="doc-num">01 / INTRODUCTION</span>
+      <h2>Project introduction</h2>
+      <p><strong>High-Value Sales Aggregator</strong> is a Flask and SQLite business-intelligence
+        platform designed for a B.Tech CSE / AI-ML college project. It collects sales data from
+        multiple companies, extracts premium transactions using Python list comprehensions, and
+        presents the results through interactive dashboards and downloadable reports.</p>
+
+      <h3>Problem statement</h3>
+      <p>Business teams often receive sales data in separate spreadsheets and company reports.
+        Manually finding high-value transactions is time-consuming, inconsistent, and difficult
+        to compare. This project proposes one secure, searchable workspace that turns raw sales
+        records into actionable financial insights.</p>
+
+      <h3>Objectives</h3>
+      <ul class="check-list">
+        <li>Process large data lists and validate imported records.</li>
+        <li>Identify transactions strictly exceeding a user-defined threshold.</li>
+        <li>Calculate premium count, revenue, averages, extremes, and percentages.</li>
+        <li>Organize and compare company-wise performance.</li>
+        <li>Provide interactive charts and Excel, CSV, and PDF exports.</li>
+      </ul>
+
+      <div class="doc-split">
+        <div class="doc-box">
+          <span class="badge badge-soft">Existing system</span>
+          <p>Separate spreadsheets, manual calculations, duplicated records, and limited visibility.</p>
+        </div>
+        <div class="doc-box">
+          <span class="badge badge-soft">Proposed system</span>
+          <p>Central database with validated imports, live Python processing, secure user scopes, and interactive reporting.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="architecture">
+      <span class="doc-num">02 / SYSTEM DESIGN</span>
+      <h2>System architecture</h2>
+      <p>The browser sends requests to Flask blueprints. Routes call model functions, which use
+        parameterised SQLite queries. Services perform list-comprehension processing and
+        analytics, then return data to templates or JSON endpoints.</p>
+
+      <div class="flow-row">
+        <span>Browser / HTML + JS</span><i>→</i>
+        <span>Flask routes</span><i>→</i>
+        <span>Models + services</span><i>→</i>
+        <span>SQLite database</span>
+      </div>
+
+      <p class="muted small">Data flow: user login → authenticated session → transaction query →
+        list comprehension → aggregation → Chart.js visualisation → report export. New, edited,
+        deleted, or imported records immediately become part of the next query.</p>
+
+      <h3>ER diagram</h3>
+      <div class="er-row">
+        <div class="er-box"><strong>USERS</strong><small>id · full_name · email<br>username · password_hash</small></div>
+        <i>1 ─── ∞</i>
+        <div class="er-box"><strong>COMPANIES</strong><small>id · user_id · name<br>category · contact</small></div>
+        <i>1 ─── ∞</i>
+        <div class="er-box"><strong>TRANSACTIONS</strong><small>id · user_id · company_id<br>amount · date · status</small></div>
+        <i>many ─── 1</i>
+        <div class="er-box"><strong>CATEGORIES</strong><small>id · name · color</small></div>
+      </div>
+
+      <h3>Technology used</h3>
+      <p class="muted">Python, Flask, Flask-Login, Werkzeug password hashing, SQLite, OpenPyXL,
+        ReportLab, HTML5, CSS3, JavaScript, and Chart.js.</p>
+    </section>
+
+    <section class="doc-section" id="list-comprehension">
+      <span class="doc-num">03 / ACADEMIC CORE</span>
+      <h2>Python list comprehension explanation</h2>
+      <p>A list comprehension builds a new list by evaluating an expression for each item and
+        optionally applying a condition. It is concise, readable, and ideal for this filtering task.</p>
+
+      <div class="code-panel wide">
+        <div class="code-chrome"><i></i><i></i><i></i><span>sales_processor.py</span></div>
+        <pre>transactions = [500, 1200, 5000, 8000, 15000, 25000]
+threshold = 5000
+
+premium_sales = [amount for amount in transactions
+                 <span class="kw">if</span> amount &gt; threshold]
+
+<span class="cm"># Result: [8000, 15000, 25000]</span></pre>
+      </div>
+
+      <p>The application applies the same rule to transaction dictionaries. The strict
+        <code>&gt;</code> operator means a sale exactly equal to the threshold is normal,
+        not premium.</p>
+
+      <div class="code-panel wide">
+        <div class="code-chrome"><i></i><i></i><i></i><span>dashboard_summary.py</span></div>
+        <pre>premium = [t <span class="kw">for</span> t <span class="kw">in</span> transactions
+           <span class="kw">if</span> float(t[<span class="s">"sales_amount"</span>]) &gt; threshold]
+normal = [t <span class="kw">for</span> t <span class="kw">in</span> transactions
+          <span class="kw">if</span> float(t[<span class="s">"sales_amount"</span>]) &lt;= threshold]
+total_premium_revenue = sum(
+    float(t[<span class="s">"sales_amount"</span>]) <span class="kw">for</span> t <span class="kw">in</span> premium)</pre>
+      </div>
+
+      <p>Dashboard, analytics, and report pages all call these shared functions, so their
+        results always agree. Empty lists return safe zero-value statistics.</p>
+    </section>
+
+    <section class="doc-section" id="testing">
+      <span class="doc-num">04 / IMPLEMENTATION &amp; TESTING</span>
+      <h2>Testing and results</h2>
+      <p>The project includes automated tests for premium filtering, empty datasets,
+        registration/login, user-scoped CRUD, and file handling. Manual demonstration covers
+        adding a sale, changing the threshold, filtering analytics, importing a CSV, and
+        downloading reports.</p>
+
+      <div class="pass-grid">
+        <div class="pass-card"><span class="badge badge-pass">PASS</span><strong>Premium extraction</strong><p>Correctly selects values equal to the threshold rules.</p></div>
+        <div class="pass-card"><span class="badge badge-pass">PASS</span><strong>Authentication</strong><p>Protects routes; hashing, login, logout, and protected routes work.</p></div>
+        <div class="pass-card"><span class="badge badge-pass">PASS</span><strong>Data persistence</strong><p>SQLite records remain available after restart.</p></div>
+      </div>
+
+      <p class="muted small">Run the suite with <code>pytest</code> — sixteen tests cover
+        filtering, redirects, CSRF, CRUD, user isolation, imports and exports.</p>
+    </section>
+
+    <section class="doc-section" id="evaluation">
+      <span class="doc-num">05 / EVALUATION</span>
+      <h2>Advantages and limitations</h2>
+      <div class="doc-split">
+        <div class="doc-box good">
+          <span class="badge badge-soft">Advantages</span>
+          <ul class="check-list">
+            <li>Readable Python list comprehensions</li>
+            <li>Secure per-user data isolation</li>
+            <li>Persistent relational storage</li>
+            <li>Responsive, professional interface</li>
+            <li>Multiple useful export formats</li>
+          </ul>
+        </div>
+        <div class="doc-box warn">
+          <span class="badge badge-soft">Limitations</span>
+          <ul class="check-list">
+            <li>Local demo password recovery has no SMTP delivery</li>
+            <li>Single-node SQLite is suitable for college scale</li>
+            <li>Charts use browser JavaScript and need JavaScript enabled</li>
+            <li>Real-time means on the next query/refresh, not websocket push</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="conclusion">
+      <span class="doc-num">06 / CONCLUSION</span>
+      <h2>Future scope and conclusion</h2>
+      <p>Future enhancements can include role-based access, email recovery, scheduled imports,
+        multi-currency support, predictive forecasting, and deployment with a production database.</p>
+      <p>This project demonstrates how a small, understandable Python concept can power a useful
+        and professional analytics application. The result is academically meaningful, easy to
+        demonstrate, and connected end-to-end to real database records.</p>
+    </section>
+  </article>
+</div>
+{% endblock %}

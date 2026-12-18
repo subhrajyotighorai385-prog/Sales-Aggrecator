@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Create account — HVA{% endblock %}
+{% block content %}
+<main class="auth-layout">
+  <section class="auth-copy">
+    <span class="badge">✦ START FREE</span>
+    <h1>Your data deserves<br><span class="grad-text">a brighter home.</span></h1>
+    <p class="lead">Create a secure workspace with realistic sample sales already
+      loaded — premium insights in under a minute.</p>
+    <blockquote>Every great decision starts with a single, clean record.</blockquote>
+  </section>
+
+  <section class="auth-card">
+    <span class="eyebrow">NEW WORKSPACE</span>
+    <h2>Create your account</h2>
+    <p class="muted">Registration takes less than a minute.</p>
+
+    <form method="post" class="form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <label class="field">
+        <span>Full name</span>
+        <input type="text" name="full_name" placeholder="Ada Lovelace" required autofocus>
+      </label>
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" placeholder="you@example.com" required>
+      </label>
+      <label class="field">
+        <span>Username</span>
+        <input type="text" name="username" placeholder="ada" required>
+      </label>
+      <div class="field-pair">
+        <label class="field">
+          <span>Password</span>
+          <input type="password" name="password" placeholder="At least 8 characters" required>
+        </label>
+        <label class="field">
+          <span>Confirm</span>
+          <input type="password" name="confirm" placeholder="Repeat password" required>
+        </label>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Create workspace →</button>
+    </form>
+
+    <p class="auth-alt">Already registered? <a class="link" href="{{ url_for('auth.login') }}">Log in</a></p>
+  </section>
+</main>
+{% endblock %}

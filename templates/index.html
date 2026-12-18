@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}HVA — Turn every sale into a clearer decision{% endblock %}
+{% block content %}
+<main>
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="badge">✦ AI-POWERED SALES ANALYTICS</span>
+        <h1>Turn every sale into<br><span class="grad-text">a clearer decision.</span></h1>
+        <p class="lead">Collect, organize, and analyze sales from every company in one
+          futuristic workspace. Discover premium transactions with Python list
+          comprehensions—live.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Launch your dashboard →</a>
+          <a class="btn btn-ghost" href="{{ url_for('auth.login') }}?demo=1">Explore demo</a>
+        </div>
+        <div class="trust-row">
+          <span>✓ No setup required</span>
+          <span>✓ SQLite powered</span>
+          <span>✓ Academic ready</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="mock-window">
+          <div class="mock-chrome"><i></i><i></i><i></i><span>HVA / Overview</span></div>
+          <div class="mock-body">
+            <div class="mock-side">
+              <span class="mock-avatar">H</span>
+              <em class="on"></em><em></em><em></em><em></em>
+            </div>
+            <div class="mock-main">
+              <small class="mock-eyebrow">GOOD AFTERNOON</small>
+              <strong class="mock-title">Sales overview</strong>
+              <div class="mock-kpis">
+                <div><small>TOTAL SALES</small><b>₹8.42L</b><i>↗ 18.2%</i></div>
+                <div><small>PREMIUM SALES</small><b>₹3.16L</b><i>24 deals</i></div>
+                <div><small>TRANSACTIONS</small><b>40</b><i>Live</i></div>
+              </div>
+              <div class="mock-chart-head"><span>Revenue trend</span><span>Last 6 months</span></div>
+              <div class="mock-bars">
+                <i style="--h:34%"></i><i style="--h:52%"></i><i style="--h:40%"></i>
+                <i style="--h:66%"></i><i style="--h:48%"></i><i class="hot" style="--h:92%"></i>
+                <i style="--h:60%"></i><i style="--h:74%"></i>
+              </div>
+              <div class="mock-lines"><i></i><i></i><i class="short"></i></div>
+            </div>
+          </div>
+          <div class="mock-code">premium = [sale for sale in sales<br>&nbsp;&nbsp;if sale.amount &gt; threshold]</div>
+          <div class="mock-pill"><span class="spark">✦</span><span><small>PREMIUM ENGINE</small><b>Threshold detected</b></span><em>ACTIVE</em></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">BUILT FOR BETTER BUSINESS</span>
+        <h2>Everything your sales team needs.</h2>
+      </div>
+      <p>From raw transactions to boardroom-ready insights, without the complexity.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <header><span class="feat-icon">✦</span><span class="feat-num">01</span></header>
+        <h3>Premium sales engine</h3>
+        <p>Set any threshold and let Python list comprehensions identify high-value transactions instantly.</p>
+        <a href="{{ url_for('auth.login') }}">Explore the logic →</a>
+      </article>
+      <article class="feature-card">
+        <header><span class="feat-icon">▤</span><span class="feat-num">02</span></header>
+        <h3>Live analytics</h3>
+        <p>Interactive charts reveal monthly trends, company performance, growth, and revenue distribution.</p>
+        <a href="{{ url_for('auth.login') }}">Start analyzing →</a>
+      </article>
+      <article class="feature-card">
+        <header><span class="feat-icon">⇧</span><span class="feat-num">03</span></header>
+        <h3>Data without friction</h3>
+        <p>Import CSV or Excel files, validate records, detect duplicates, and export polished reports.</p>
+        <a href="{{ url_for('auth.login') }}">Bring your data →</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div>
+      <span class="eyebrow">READY WHEN YOU ARE</span>
+      <h2>Your next insight is one click away.</h2>
+      <p>Create an account and explore a workspace filled with realistic sales data.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create free account →</a>
+  </section>
+</main>
+{% endblock %}

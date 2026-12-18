@@ -1,0 +1,75 @@
+{% extends "app_base.html" %}
+{% set active_page = 'companies' %}
+{% block title %}Companies — HVA{% endblock %}
+{% block page_title %}Companies{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <span class="eyebrow">DIRECTORY</span>
+    <h1>Companies</h1>
+    <p class="muted">Every company in your workspace, with live transaction totals.</p>
+  </div>
+</header>
+
+<section class="card form-card">
+  <header class="panel-head"><div><span class="eyebrow">NEW</span><h2>Add a company</h2></div></header>
+  <form method="post" action="{{ url_for('sales.company_add') }}" class="form form-inline">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label class="field"><span>Name</span><input type="text" name="name" required placeholder="Company name"></label>
+    <label class="field"><span>Category</span>
+      <select name="category">
+        {% for cat in categories %}<option value="{{ cat.name }}">{{ cat.name }}</option>{% endfor %}
+        <option value="Custom Company">Custom Company</option>
+      </select>
+    </label>
+    <label class="field"><span>Contact</span><input type="text" name="contact" placeholder="email@example.com"></label>
+    <button class="btn btn-primary" type="submit">＋ Add company</button>
+  </form>
+</section>
+
+<section class="card">
+  <header class="panel-head">
+    <div><span class="eyebrow">PORTFOLIO</span><h2>{{ rows | length }} companies</h2></div>
+    <span class="panel-note">{{ total_sales | money }} combined revenue</span>
+  </header>
+  <div class="table-scroll">
+    <table class="table table-hover">
+      <thead>
+        <tr><th>COMPANY</th><th>CATEGORY</th><th>CONTACT</th><th class="num">TRANSACTIONS</th>
+            <th class="num">TOTAL SALES</th><th class="num">ACTIONS</th></tr>
+      </thead>
+      <tbody>
+        {% for c in rows %}
+        <tr>
+          <td><span class="company-cell"><i class="mini-avatar">{{ c.name[0] }}</i><strong>{{ c.name }}</strong></span></td>
+          <td><span class="cat-badge" style="color:#22d3ee;background:#22d3ee22">{{ c.category }}</span></td>
+          <td class="muted">{{ c.contact or '—' }}</td>
+          <td class="num">{{ c.transaction_count }}</td>
+          <td class="num amount">{{ c.total_sales | money }}</td>
+          <td class="num actions">
+            <details class="row-details">
+              <summary class="icon-btn" title="Edit">✎</summary>
+              <form method="post" action="{{ url_for('sales.company_edit', company_id=c.id) }}" class="edit-pop">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <input type="text" name="name" value="{{ c.name }}" required>
+                <input type="text" name="category" value="{{ c.category }}">
+                <input type="text" name="contact" value="{{ c.contact }}" placeholder="contact">
+                <button class="btn btn-primary btn-sm" type="submit">Save</button>
+              </form>
+            </details>
+            <form class="inline" method="post" action="{{ url_for('sales.company_delete', company_id=c.id) }}"
+                  data-confirm="Delete {{ c.name }} and all of its transactions?">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <button class="icon-btn danger" title="Delete" type="submit">🗑</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-cell">No companies yet — add your first one above.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

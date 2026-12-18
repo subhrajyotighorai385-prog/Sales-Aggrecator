@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — HVA{% endblock %}
+{% block content %}
+<main class="error-page">
+  <div class="error-card">
+    <span class="error-code">{{ code }}</span>
+    <h1>{{ message }}</h1>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('index') }}">Back to home →</a>
+      <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">Log in</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

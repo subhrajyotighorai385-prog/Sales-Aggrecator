@@ -1,0 +1,217 @@
+{% extends "app_base.html" %}
+{% set active_page = 'overview' %}
+{% block title %}Overview — HVA{% endblock %}
+{% block page_title %}Overview{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <span class="eyebrow">BUSINESS INTELLIGENCE / OVERVIEW</span>
+    <h1>Good to see you, {{ first_name }} ✦</h1>
+    <p class="muted">Here is what your sales data is telling you today.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-dark" href="{{ url_for('sales.import_page') }}">⇧ Import data</a>
+    <a class="btn btn-primary" href="{{ url_for('sales.transaction_new') }}">＋ Add sale</a>
+  </div>
+</header>
+
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <header><span class="kpi-icon">▣</span><span class="kpi-tag">TOTAL</span></header>
+    <small>Total sales</small>
+    <strong>{{ summary.total_sales | money }}</strong>
+    <em>Across {{ summary.count }} transactions</em>
+  </article>
+  <article class="kpi-card">
+    <header><span class="kpi-icon">☰</span><span class="kpi-tag">LEDGER</span></header>
+    <small>Total transactions</small>
+    <strong>{{ summary.count | integer }}</strong>
+    <em>All recorded sales</em>
+  </article>
+  <article class="kpi-card">
+    <header><span class="kpi-icon">✦</span><span class="kpi-tag tag-cyan">PREMIUM</span></header>
+    <small>Premium sales count</small>
+    <strong>{{ summary.premium_count | integer }}</strong>
+    <em>Above {{ threshold | money }} threshold</em>
+  </article>
+  <article class="kpi-card">
+    <header><span class="kpi-icon">↗</span><span class="kpi-tag tag-violet">REVENUE</span></header>
+    <small>Total premium revenue</small>
+    <strong>{{ summary.premium_revenue | money }}</strong>
+    <em>{{ '%.1f' | format(summary.premium_percent) }}% of transactions</em>
+  </article>
+  <article class="kpi-card">
+    <header><span class="kpi-icon">◉</span></header>
+    <small>Average transaction</small>
+    <strong>{{ summary.average | money }}</strong>
+    <em>Mean sale value</em>
+  </article>
+  <article class="kpi-card">
+    <header><span class="kpi-icon">→</span></header>
+    <small>Highest transaction</small>
+    <strong>{{ summary.highest | money }}</strong>
+    <em>Largest single sale</em>
+  </article>
+  <article class="kpi-card">
+    <header><span class="kpi-icon">↓</span></header>
+    <small>Lowest transaction</small>
+    <strong>{{ summary.lowest | money }}</strong>
+    <em>Smallest single sale</em>
+  </article>
+  <article class="kpi-card">
+    <header><span class="kpi-icon">✦</span></header>
+    <small>Premium percentage</small>
+    <strong>{{ '%.1f' | format(summary.premium_percent) }}%</strong>
+    <em>Premium vs normal sales</em>
+  </article>
+</section>
+
+<section class="dash-grid">
+  <article class="card">
+    <header class="panel-head">
+      <div>
+        <span class="eyebrow">PERFORMANCE</span>
+        <h2>Revenue trend</h2>
+      </div>
+      <span class="panel-note">Monthly sales · INR</span>
+    </header>
+    <div class="chart-box tall">
+      <canvas id="revenue-chart"></canvas>
+    </div>
+  </article>
+
+  <article class="card finder-card">
+    <header class="panel-head">
+      <div>
+        <span class="eyebrow">PYTHON ENGINE</span>
+        <h2>Premium finder</h2>
+      </div>
+      <span class="status-pill pill-active">● ACTIVE</span>
+    </header>
+    <p class="muted small">Change the threshold. The list comprehension runs on
+      your live transaction list.</p>
+
+    <div class="threshold-box">
+      <label class="field">
+        <span>Minimum sale amount</span>
+        <span class="input-affix">
+          <i>₹</i>
+          <input type="number" id="threshold-input" min="0" step="100" value="{{ threshold | round(0) | int }}">
+        </span>
+      </label>
+      <button class="btn btn-primary btn-sm" type="button" id="threshold-apply">Apply</button>
+    </div>
+    <input type="range" class="slider" id="threshold-slider" min="0" max="120000" step="500" value="{{ threshold | round(0) | int }}">
+
+    <div class="code-panel">
+      <div class="code-chrome"><i></i><i></i><i></i><span>sales_processor.py</span></div>
+      <pre>premium_sales = [amount for amount in transactions
+                 <span class="kw">if</span> amount &gt; threshold]</pre>
+    </div>
+
+    <div class="finder-stats">
+      <div><small>Premium transactions</small><strong id="finder-count">{{ summary.premium_count }}</strong></div>
+      <div><small>Premium revenue</small><strong id="finder-revenue">{{ summary.premium_revenue | money }}</strong></div>
+    </div>
+
+    <ul class="premium-list" id="premium-list">
+      {% for t in premium_top %}
+      <li>
+        <span class="mini-avatar">{{ t.company_name[0] }}</span>
+        <span class="pl-meta">
+          <strong>{{ t.product_name }}</strong>
+          <small>{{ t.company_name }} · {{ t.transaction_date | string | truncate(10, True, '') }}</small>
+        </span>
+        <b class="amount">{{ t.sales_amount | money }}</b>
+      </li>
+      {% else %}
+      <li class="empty">No premium transactions yet — lower the threshold.</li>
+      {% endfor %}
+    </ul>
+    <a class="list-link" id="premium-all-link"
+       href="{{ url_for('sales.transactions', min_amount=threshold) }}">View all {{ summary.premium_count }} premium transactions →</a>
+  </article>
+</section>
+
+<section class="dash-grid dash-grid-reverse">
+  <article class="card">
+    <header class="panel-head">
+      <div>
+        <span class="eyebrow">MIX</span>
+        <h2>Premium vs normal</h2>
+      </div>
+    </header>
+    <div class="donut-wrap">
+      <div class="chart-box donut">
+        <canvas id="mix-chart"></canvas>
+      </div>
+      <ul class="donut-legend">
+        <li><i class="dot dot-cyan"></i><span>Premium<strong>{{ summary.premium_revenue | money }}</strong></span></li>
+        <li><i class="dot dot-violet"></i><span>Normal<strong>{{ summary.normal_revenue | money }}</strong></span></li>
+      </ul>
+    </div>
+    <div class="legend-foot">
+      <span><i class="dot dot-cyan"></i> Premium</span>
+      <span><i class="dot dot-violet"></i> Normal</span>
+    </div>
+  </article>
+
+  <article class="card">
+    <header class="panel-head">
+      <div>
+        <span class="eyebrow">LATEST ACTIVITY</span>
+        <h2>Recent transactions</h2>
+      </div>
+      <a class="list-link" href="{{ url_for('sales.transactions') }}">View all →</a>
+    </header>
+    <div class="table-scroll">
+      <table class="table">
+        <thead>
+          <tr><th>TRANSACTION</th><th>COMPANY</th><th>DATE</th><th>STATUS</th><th class="num">AMOUNT</th></tr>
+        </thead>
+        <tbody>
+          {% for t in recent %}
+          <tr>
+            <td>
+              <a class="cell-title" href="{{ url_for('sales.transaction_detail', transaction_id=t.id) }}">{{ t.product_name }}</a>
+              <small class="cell-sub">{{ t.transaction_ref }}</small>
+            </td>
+            <td>{{ t.company_name }}</td>
+            <td class="mono">{{ t.transaction_date | string | truncate(10, True, '') }}</td>
+            <td><span class="status-pill {{ 'pill-' + t.payment_status | lower }}">{{ t.payment_status }}</span></td>
+            <td class="num amount">{{ t.sales_amount | money }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="card">
+  <header class="panel-head">
+    <div>
+      <span class="eyebrow">COMPETITORS</span>
+      <h2>Company pulse</h2>
+    </div>
+    <a class="list-link" href="{{ url_for('sales.companies') }}">Manage</a>
+  </header>
+  <div class="pulse-grid">
+    {% set max_pulse = pulse[0].total if pulse else 1 %}
+    {% for item in pulse %}
+    <div class="pulse-item">
+      <div class="pulse-row"><span>{{ item.company }}</span><strong>{{ item.total | money }}</strong></div>
+      <div class="pulse-bar"><i style="width: {{ (item.total / max_pulse * 100) | round(1) }}%"></i></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="chart-revenue">{{ {'labels': months | map(attribute='label') | list, 'total': months | map(attribute='total') | list, 'premium': months | map(attribute='premium') | list} | tojson }}</script>
+<script type="application/json" id="chart-mix">{{ {'premium': summary.premium_revenue, 'normal': summary.normal_revenue} | tojson }}</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

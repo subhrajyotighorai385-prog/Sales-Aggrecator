@@ -1,0 +1,86 @@
+{% extends "app_base.html" %}
+{% set active_page = 'transactions' %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} transaction — HVA{% endblock %}
+{% block page_title %}{{ 'Edit transaction' if mode == 'edit' else 'New transaction' }}{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <span class="eyebrow">SALES LEDGER</span>
+    <h1>{{ 'Edit ' + row.product_name if mode == 'edit' else 'Add a transaction' }}</h1>
+    <p class="muted">{{ 'Update this record — changes apply everywhere instantly.'
+       if mode == 'edit' else 'Record a new sale in your workspace.' }}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-dark" href="{{ back_url }}">← Back</a>
+  </div>
+</header>
+
+<section class="card form-card">
+  <form method="post" class="form form-grid"
+        action="{{ url_for('sales.transaction_update', transaction_id=row.id) if mode == 'edit' else url_for('sales.transaction_add') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+    <label class="field">
+      <span>Transaction ID</span>
+      <input type="text" name="transaction_ref" required
+             value="{{ row.transaction_ref if row else suggested_ref }}" pattern="[A-Za-z0-9\-_]+">
+    </label>
+
+    <label class="field">
+      <span>Product name</span>
+      <input type="text" name="product_name" required
+             value="{{ row.product_name if row else '' }}" placeholder="e.g. iPhone 15">
+    </label>
+
+    <label class="field">
+      <span>Company</span>
+      <select name="company_id" required>
+        <option value="">Select company…</option>
+        {% for c in companies %}
+        <option value="{{ c.id }}" {{ 'selected' if row and row.company_id == c.id }}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Category</span>
+      <select name="category_id">
+        {% for cat in categories %}
+        <option value="{{ cat.id }}" {{ 'selected' if row and row.category_id == cat.id }}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Transaction date</span>
+      <input type="date" name="transaction_date" required
+             value="{{ row.transaction_date | string | truncate(10, True, '') if row else '' }}">
+    </label>
+
+    <label class="field">
+      <span>Sales amount (INR)</span>
+      <span class="input-affix"><i>₹</i>
+        <input type="number" name="sales_amount" min="0" step="0.01" required
+               value="{{ row.sales_amount if row else '' }}" placeholder="0.00">
+      </span>
+    </label>
+
+    <label class="field">
+      <span>Payment status</span>
+      <select name="payment_status">
+        {% for status in ['Paid', 'Pending', 'Failed', 'Refunded'] %}
+        <option value="{{ status }}" {{ 'selected' if row and row.payment_status == status }}>{{ status }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <div class="form-footer">
+      <a class="btn btn-dark" href="{{ back_url }}">Cancel</a>
+      <button class="btn btn-primary" type="submit">
+        {{ 'Save changes' if mode == 'edit' else 'Create transaction' }} →
+      </button>
+    </div>
+  </form>
+</section>
+{% endblock %}

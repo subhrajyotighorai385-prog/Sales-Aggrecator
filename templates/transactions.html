@@ -1,0 +1,108 @@
+{% extends "app_base.html" %}
+{% set active_page = 'transactions' %}
+{% block title %}Transactions — HVA{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <span class="eyebrow">SALES LEDGER</span>
+    <h1>Transactions</h1>
+    <p class="muted">Search, filter, and manage every sale in your workspace.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-dark" href="{{ url_for('sales.import_page') }}">⇧ Import</a>
+    <a class="btn btn-primary" href="{{ url_for('sales.transaction_new') }}">＋ Add transaction</a>
+  </div>
+</header>
+
+<form class="filter-bar" method="get" action="{{ url_for('sales.transactions') }}">
+  <label class="field field-search">
+    <span class="sr-only">Search</span>
+    <input type="search" name="q" placeholder="Search product, ID, or company…" value="{{ filters.search }}">
+  </label>
+  <label class="field">
+    <span>Company</span>
+    <select name="company_id">
+      <option value="">All companies</option>
+      {% for c in companies %}
+      <option value="{{ c.id }}" {{ 'selected' if filters.company_id == c.id | string }}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field">
+    <span>From date</span>
+    <input type="date" name="date_from" value="{{ filters.date_from or '' }}">
+  </label>
+  <label class="field">
+    <span>To date</span>
+    <input type="date" name="date_to" value="{{ filters.date_to or '' }}">
+  </label>
+  <label class="field field-amount">
+    <span>Min amount</span>
+    <input type="number" name="min_amount" min="0" step="100" placeholder="0" value="{{ filters.min_amount if filters.min_amount is not none else '' }}">
+  </label>
+  <label class="field field-amount">
+    <span>Max amount</span>
+    <input type="number" name="max_amount" min="0" step="100" placeholder="Any" value="{{ filters.max_amount if filters.max_amount is not none else '' }}">
+  </label>
+  <label class="field">
+    <span>Sort by</span>
+    <select name="sort">
+      {% for value, label in sort_labels.items() %}
+      <option value="{{ value }}" {{ 'selected' if filters.sort == value }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button class="btn btn-primary btn-sm" type="submit">Apply filters</button>
+    <a class="btn btn-dark btn-sm" href="{{ url_for('sales.transactions') }}">Clear</a>
+  </div>
+</form>
+
+<div class="result-bar">
+  <span><strong>{{ rows | length }}</strong> transactions <em>{{ total_sales | money }} filtered sales</em></span>
+  <a class="btn btn-dark btn-sm" href="{{ url_for('sales.transactions_export', **request.args) }}">⇩ Export CSV</a>
+</div>
+
+<section class="card">
+  <div class="table-scroll">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>TRANSACTION</th><th>COMPANY</th><th>DATE</th><th>CATEGORY</th>
+          <th>PAYMENT</th><th class="num">AMOUNT</th><th class="num">ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in rows %}
+        <tr>
+          <td>
+            <a class="cell-title" href="{{ url_for('sales.transaction_detail', transaction_id=t.id) }}">{{ t.product_name }}</a>
+            <small class="cell-sub">{{ t.transaction_ref }}</small>
+          </td>
+          <td>
+            <span class="company-cell"><i class="mini-avatar">{{ t.company_name[0] }}</i>{{ t.company_name }}</span>
+          </td>
+          <td class="mono">{{ t.transaction_date | string | truncate(10, True, '') }}</td>
+          <td><span class="cat-badge" style="color:{{ t.category_color }};background:{{ t.category_color }}22">{{ t.category }}</span></td>
+          <td><span class="status-pill {{ 'pill-' + t.payment_status | lower }}">{{ t.payment_status }}</span></td>
+          <td class="num amount">{{ t.sales_amount | money }}</td>
+          <td class="num actions">
+            <a class="icon-btn" title="View" href="{{ url_for('sales.transaction_detail', transaction_id=t.id) }}">👁</a>
+            <a class="icon-btn" title="Edit" href="{{ url_for('sales.transaction_edit', transaction_id=t.id) }}">✎</a>
+            <form class="inline" method="post" action="{{ url_for('sales.transaction_delete', transaction_id=t.id) }}"
+                  data-confirm="Delete {{ t.product_name }} ({{ t.transaction_ref }})?">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <button class="icon-btn danger" title="Delete" type="submit">🗑</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-cell">No transactions match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

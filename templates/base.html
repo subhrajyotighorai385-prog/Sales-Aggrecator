@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}High-Value Sales Aggregator{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><rect x='7' y='16' width='4' height='9' rx='1.5' fill='%23041018'/><rect x='14' y='9' width='4' height='16' rx='1.5' fill='%23041018'/><rect x='21' y='13' width='4' height='12' rx='1.5' fill='%23041018'/></svg>">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% block body %}
+  <header class="public-nav">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="8" fill="#0ea5e9"/><rect x="7" y="16" width="4" height="9" rx="1.5" fill="#041018"/><rect x="14" y="9" width="4" height="16" rx="1.5" fill="#041018"/><rect x="21" y="13" width="4" height="12" rx="1.5" fill="#041018"/></svg>
+      </span>
+      <span class="brand-text"><strong>HVA</strong><small>Sales intelligence</small></span>
+    </a>
+    <nav class="public-links">
+      <a href="{{ url_for('index') }}#features">Features</a>
+      <a href="{{ url_for('dashboard.documentation') }}">Project guide</a>
+      <a href="{{ url_for('auth.login') }}">Log in</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Get started →</a>
+    </nav>
+    <button class="nav-toggle" type="button" aria-label="Menu" data-nav-toggle>☰</button>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack" id="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            <span>{{ message }}</span>
+            <button type="button" class="flash-close" data-flash-close>×</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <footer class="public-footer">
+    <span>© {{ current_year }} High-Value Sales Aggregator</span>
+    <span>Python · Flask · SQLite · List Comprehensions</span>
+  </footer>
+  {% endblock %}
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

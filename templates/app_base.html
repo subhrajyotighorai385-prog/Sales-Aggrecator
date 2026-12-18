@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HVA Workspace{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><rect x='7' y='16' width='4' height='9' rx='1.5' fill='%23041018'/><rect x='14' y='9' width='4' height='16' rx='1.5' fill='%23041018'/><rect x='21' y='13' width='4' height='12' rx='1.5' fill='%23041018'/></svg>">
+  {% block head %}{% endblock %}
+</head>
+<body class="app-body">
+<div class="app-shell" id="app-shell">
+  <div class="side-overlay" data-side-close></div>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('dashboard.index') }}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="8" fill="#0ea5e9"/><rect x="7" y="16" width="4" height="9" rx="1.5" fill="#041018"/><rect x="14" y="9" width="4" height="16" rx="1.5" fill="#041018"/><rect x="21" y="13" width="4" height="12" rx="1.5" fill="#041018"/></svg>
+      </span>
+      <span class="brand-text"><strong>HVA</strong><small>Sales intelligence</small></span>
+    </a>
+
+    <nav class="side-nav">
+      <p class="side-label">WORKSPACE</p>
+      <a class="side-link {{ 'active' if active_page == 'overview' }}" href="{{ url_for('dashboard.index') }}"><span>▦</span> Overview</a>
+      <a class="side-link {{ 'active' if active_page == 'transactions' }}" href="{{ url_for('sales.transactions') }}"><span>☰</span> Transactions</a>
+      <a class="side-link {{ 'active' if active_page == 'analytics' }}" href="{{ url_for('analytics.index') }}"><span>◔</span> Analytics</a>
+      <a class="side-link {{ 'active' if active_page == 'reports' }}" href="{{ url_for('reports.index') }}"><span>▤</span> Reports</a>
+      <a class="side-link {{ 'active' if active_page == 'companies' }}" href="{{ url_for('sales.companies') }}"><span>▣</span> Companies</a>
+
+      <p class="side-label">QUICK ACTIONS</p>
+      <a class="side-link" href="{{ url_for('sales.transaction_new') }}"><span>＋</span> Add transaction</a>
+      <a class="side-link" href="{{ url_for('sales.import_page') }}"><span>⇧</span> Import data</a>
+      <a class="side-link" href="{{ url_for('dashboard.documentation') }}"><span>▤</span> Project guide</a>
+    </nav>
+
+    <div class="side-spacer"></div>
+
+    <a class="engine-card" href="{{ url_for('dashboard.documentation') }}#list-comprehension">
+      <span class="spark">✦</span>
+      <span><strong>List comprehension engine</strong><small>Premium logic, live in Python</small></span>
+    </a>
+
+    <div class="user-card">
+      <span class="avatar">{{ current_user.full_name[0] | upper }}</span>
+      <span class="user-meta">
+        <strong>{{ current_user.full_name }}</strong>
+        <small>@{{ current_user.username }}</small>
+      </span>
+      <a class="logout" href="{{ url_for('auth.logout') }}" title="Log out">↪</a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <button class="nav-toggle" type="button" aria-label="Menu" data-side-toggle>☰</button>
+      <div class="topbar-title">
+        <span class="topbar-eyebrow">HIGH-VALUE SALES AGGREGATOR</span>
+        <strong>{% block page_title %}Overview{% endblock %}</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="live-pill"><i></i> Live database</span>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('sales.transaction_new') }}">＋ New transaction</a>
+        <span class="avatar avatar-top">{{ current_user.full_name[0] | upper }}</span>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack flash-stack-app" id="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="flash-close" data-flash-close>×</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

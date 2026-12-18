@@ -1,0 +1,165 @@
+{% extends "app_base.html" %}
+{% set active_page = 'analytics' %}
+{% block title %}Analytics — HVA{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <span class="eyebrow">ADVANCED ANALYTICS</span>
+    <h1>See the story behind the numbers</h1>
+    <p class="muted">Filter the ledger and explore revenue, growth, and premium performance.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-dark" href="{{ url_for('reports.index') }}">▤ Open reports</a>
+  </div>
+</header>
+
+<form class="filter-bar" method="get" action="{{ url_for('analytics.index') }}">
+  <label class="field">
+    <span>Company</span>
+    <select name="company_id">
+      <option value="">All companies</option>
+      {% for c in companies %}
+      <option value="{{ c.id }}" {{ 'selected' if filters.company_id == c.id | string }}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field"><span>From date</span>
+    <input type="date" name="date_from" value="{{ filters.date_from or '' }}"></label>
+  <label class="field"><span>To date</span>
+    <input type="date" name="date_to" value="{{ filters.date_to or '' }}"></label>
+  <label class="field field-amount"><span>Premium threshold (₹)</span>
+    <input type="number" name="threshold" min="0" step="100" value="{{ threshold | round(0) | int }}"></label>
+  <div class="filter-actions">
+    <button class="btn btn-primary btn-sm" type="submit">Update analytics</button>
+    <a class="btn btn-dark btn-sm" href="{{ url_for('analytics.index') }}">Reset</a>
+  </div>
+</form>
+
+{% if active_filters %}
+<div class="notice">Filtered view — {{ payload.stats.filtered_records }} records match your company/date selection.</div>
+{% endif %}
+
+<section class="stat-grid">
+  <article class="stat-card">
+    <small>TOP COMPANY</small>
+    <strong>{{ payload.stats.top_company.company if payload.stats.top_company else '—' }}</strong>
+    <em>{{ payload.stats.top_company.total | money if payload.stats.top_company else '0' }}</em>
+  </article>
+  <article class="stat-card">
+    <small>MONTH OVER MONTH</small>
+    <strong class="{{ 'neg' if payload.stats.month_over_month < 0 else 'pos' }}">
+      {{ '%.1f' | format(payload.stats.month_over_month) }}%
+    </strong>
+    <em>Latest vs previous month</em>
+  </article>
+  <article class="stat-card">
+    <small>BEST MONTH</small>
+    <strong>{{ payload.stats.best_month.label if payload.stats.best_month else '—' }}</strong>
+    <em>{{ payload.stats.best_month.total | money if payload.stats.best_month else '0' }}</em>
+  </article>
+  <article class="stat-card">
+    <small>FILTERED RECORDS</small>
+    <strong>{{ payload.stats.filtered_records }}</strong>
+    <em>{{ payload.stats.premium_records }} premium transactions</em>
+  </article>
+</section>
+
+<section class="analytics-grid">
+  <article class="card span-2">
+    <header class="panel-head">
+      <div><span class="eyebrow">TREND</span><h2>Monthly sales analysis</h2></div>
+      <span class="panel-note">Total + premium revenue</span>
+    </header>
+    <div class="legend-inline">
+      <span><i class="dot dot-cyan"></i> Total sales</span>
+      <span><i class="dot dot-violet"></i> Premium sales</span>
+    </div>
+    <div class="chart-box tall"><canvas id="a-monthly"></canvas></div>
+  </article>
+
+  <article class="card">
+    <header class="panel-head">
+      <div><span class="eyebrow">DISTRIBUTION</span><h2>Premium vs normal</h2></div>
+    </header>
+    <div class="chart-box donut"><canvas id="a-mix"></canvas></div>
+    <div class="legend-foot column">
+      <span><i class="dot dot-cyan"></i> Premium <strong>{{ payload.premium_vs_normal.premium | money }}</strong></span>
+      <span><i class="dot dot-violet"></i> Normal <strong>{{ payload.premium_vs_normal.normal | money }}</strong></span>
+      <small class="muted">Revenue share by transaction type</small>
+    </div>
+  </article>
+
+  <article class="card">
+    <header class="panel-head">
+      <div><span class="eyebrow">WEEKLY</span><h2>Weekly sales analysis</h2></div>
+    </header>
+    <div class="legend-inline"><span><i class="dot dot-cyan"></i> Weekly sales</span></div>
+    <div class="chart-box"><canvas id="a-weekly"></canvas></div>
+  </article>
+
+  <article class="card">
+    <header class="panel-head">
+      <div><span class="eyebrow">COMPANIES</span><h2>Company-wise revenue</h2></div>
+    </header>
+    <div class="chart-box tall"><canvas id="a-companies"></canvas></div>
+  </article>
+
+  <article class="card">
+    <header class="panel-head">
+      <div><span class="eyebrow">CATEGORIES</span><h2>Revenue distribution</h2></div>
+    </header>
+    <div class="chart-box donut"><canvas id="a-categories"></canvas></div>
+    <div class="legend-foot wrap" id="category-legend"></div>
+  </article>
+
+  <article class="card">
+    <header class="panel-head">
+      <div><span class="eyebrow">MOMENTUM</span><h2>Transaction trends</h2></div>
+      <span class="panel-note"><i class="dot dot-violet"></i> Daily sales</span>
+    </header>
+    <div class="chart-box tall"><canvas id="a-daily"></canvas></div>
+  </article>
+
+  <article class="card span-2">
+    <header class="panel-head">
+      <div><span class="eyebrow">LEADERBOARD</span><h2>Top 10 highest transactions</h2></div>
+    </header>
+    <div class="table-scroll">
+      <table class="table">
+        <thead><tr><th>#</th><th>PRODUCT</th><th>COMPANY</th><th>DATE</th><th class="num">AMOUNT</th></tr></thead>
+        <tbody>
+          {% for t in payload.top10 %}
+          <tr>
+            <td><span class="rank">{{ loop.index }}</span></td>
+            <td><a class="cell-title" href="{{ url_for('sales.transaction_detail', transaction_id=t.id) }}">{{ t.product_name }}</a>
+                <small class="cell-sub">{{ t.transaction_ref }}</small></td>
+            <td>{{ t.company_name }}</td>
+            <td class="mono">{{ t.transaction_date | string | truncate(10, True, '') }}</td>
+            <td class="num amount">{{ t.sales_amount | money }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="empty-cell">No transactions yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="a-data">
+{
+  "monthly": {{ payload.monthly | tojson }},
+  "weekly": {{ payload.weekly | tojson }},
+  "daily": {{ payload.daily | tojson }},
+  "companies": {{ payload.companies | tojson }},
+  "categories": {{ payload.categories | tojson }},
+  "mix": {{ payload.premium_vs_normal | tojson }}
+}
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

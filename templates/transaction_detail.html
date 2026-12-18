@@ -1,0 +1,56 @@
+{% extends "app_base.html" %}
+{% set active_page = 'transactions' %}
+{% block title %}{{ row.product_name }} — HVA{% endblock %}
+{% block page_title %}Transaction detail{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <span class="eyebrow">SALES LEDGER / {{ row.transaction_ref }}</span>
+    <h1>{{ row.product_name }}</h1>
+    <p class="muted">Full record from {{ row.company_name }}.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-dark" href="{{ back_url }}">← Ledger</a>
+    <a class="btn btn-primary" href="{{ url_for('sales.transaction_edit', transaction_id=row.id) }}">✎ Edit</a>
+  </div>
+</header>
+
+<section class="detail-grid">
+  <article class="card">
+    <header class="panel-head"><div><span class="eyebrow">RECORD</span><h2>Transaction facts</h2></div>
+      <span class="status-pill {{ 'pill-' + row.payment_status | lower }}">{{ row.payment_status }}</span>
+    </header>
+    <dl class="fact-list">
+      <div><dt>Reference</dt><dd class="mono">{{ row.transaction_ref }}</dd></div>
+      <div><dt>Company</dt><dd>{{ row.company_name }} <small class="muted">({{ row.company_category }})</small></dd></div>
+      <div><dt>Category</dt><dd><span class="cat-badge" style="color:{{ row.category_color }};background:{{ row.category_color }}22">{{ row.category }}</span></dd></div>
+      <div><dt>Date</dt><dd class="mono">{{ row.transaction_date | string | truncate(10, True, '') }}</dd></div>
+      <div><dt>Amount</dt><dd class="amount strong">{{ row.sales_amount | money }}</dd></div>
+      <div><dt>Tier</dt>
+        <dd>
+          {% if row.sales_amount > threshold %}
+          <span class="status-pill pill-active">Premium · above ₹5,000</span>
+          {% else %}
+          <span class="status-pill pill-normal">Normal · at or below ₹5,000</span>
+          {% endif %}
+        </dd>
+      </div>
+    </dl>
+  </article>
+
+  <article class="card">
+    <header class="panel-head"><div><span class="eyebrow">ACTIONS</span><h2>Manage this record</h2></div></header>
+    <p class="muted small">Editing or deleting affects every dashboard, chart and
+      report immediately — all of them read the same SQLite rows.</p>
+    <div class="stack-actions">
+      <a class="btn btn-dark btn-block" href="{{ url_for('sales.transaction_edit', transaction_id=row.id) }}">✎ Edit transaction</a>
+      <form method="post" action="{{ url_for('sales.transaction_delete', transaction_id=row.id) }}"
+            data-confirm="Delete {{ row.product_name }} ({{ row.transaction_ref }})? This cannot be undone.">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-danger btn-block" type="submit">🗑 Delete transaction</button>
+      </form>
+    </div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "app_base.html" %}
+{% set active_page = 'reports' %}
+{% block title %}Reports — HVA{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <span class="eyebrow">REPORTING CENTER</span>
+    <h1>Turn data into decisions</h1>
+    <p class="muted">Preview a report, then download it in the format your team prefers.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-dark" href="{{ url_for('dashboard.documentation') }}">▤ Project guide</a>
+  </div>
+</header>
+
+<form class="filter-bar" method="get" action="{{ url_for('reports.index') }}">
+  <label class="field">
+    <span>Company</span>
+    <select name="company_id">
+      <option value="">All companies</option>
+      {% for c in companies %}
+      <option value="{{ c.id }}" {{ 'selected' if filters.company_id == c.id | string }}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field"><span>From date</span>
+    <input type="date" name="date_from" value="{{ filters.date_from or '' }}"></label>
+  <label class="field"><span>To date</span>
+    <input type="date" name="date_to" value="{{ filters.date_to or '' }}"></label>
+  <label class="field field-amount"><span>Premium threshold (₹)</span>
+    <input type="number" name="threshold" min="0" step="100" value="{{ threshold | round(0) | int }}"></label>
+  <div class="filter-actions">
+    <button class="btn btn-primary btn-sm" type="submit">Generate preview</button>
+    <a class="btn btn-dark btn-sm" href="{{ url_for('reports.index') }}">Reset</a>
+  </div>
+</form>
+
+<section class="report-kpis">
+  <article class="report-kpi">
+    <small>TOTAL SALES</small>
+    <strong>{{ summary.total_sales | money }}</strong>
+    <em>{{ summary.count }} records in preview</em>
+  </article>
+  <article class="report-kpi featured">
+    <small>PREMIUM REVENUE</small>
+    <strong class="amount">{{ summary.premium_revenue | money }}</strong>
+    <em>{{ summary.premium_count }} transactions above {{ threshold | money }}</em>
+  </article>
+  <article class="report-kpi">
+    <small>PREMIUM SHARE</small>
+    <strong>{{ '%.1f' | format(summary.premium_percent) }}%</strong>
+    <em>of filtered transactions</em>
+  </article>
+</section>
+
+<section class="export-band">
+  <div>
+    <span class="eyebrow">EXPORT CENTER</span>
+    <h2>Ready for your next meeting?</h2>
+    <p class="muted">Exports use the same company, date, and threshold filters as this preview.</p>
+  </div>
+  <div class="export-actions">
+    <a class="btn btn-primary" href="{{ url_for('reports.export_excel', **request.args) }}">⇩ Excel report</a>
+    <a class="btn btn-dark" href="{{ url_for('reports.export_pdf', **request.args) }}">⇩ PDF report</a>
+    <a class="btn btn-dark" href="{{ url_for('reports.export_premium_csv', **request.args) }}">☰ Premium CSV</a>
+  </div>
+</section>
+
+<section class="card">
+  <header class="panel-head">
+    <div><span class="eyebrow">PREMIUM SALES</span><h2>Transactions above threshold</h2></div>
+    <span class="panel-note">{{ premium | length }} records</span>
+  </header>
+  <div class="table-scroll">
+    <table class="table">
+      <thead>
+        <tr><th>REFERENCE</th><th>COMPANY</th><th>PRODUCT</th><th>DATE</th><th>STATUS</th><th class="num">AMOUNT</th></tr>
+      </thead>
+      <tbody>
+        {% for t in premium %}
+        <tr>
+          <td class="mono strong">{{ t.transaction_ref }}</td>
+          <td>{{ t.company_name }}</td>
+          <td><a class="cell-title" href="{{ url_for('sales.transaction_detail', transaction_id=t.id) }}">{{ t.product_name }}</a></td>
+          <td class="mono">{{ t.transaction_date | string | truncate(10, True, '') }}</td>
+          <td><span class="status-pill {{ 'pill-' + t.payment_status | lower }}">{{ t.payment_status }}</span></td>
+          <td class="num amount">{{ t.sales_amount | money }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-cell">No transactions above {{ threshold | money }} with these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

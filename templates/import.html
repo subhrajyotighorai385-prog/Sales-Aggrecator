@@ -1,0 +1,49 @@
+{% extends "app_base.html" %}
+{% set active_page = 'transactions' %}
+{% block title %}Import data — HVA{% endblock %}
+{% block page_title %}Import data{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <span class="eyebrow">DATA PIPELINE</span>
+    <h1>Import transactions</h1>
+    <p class="muted">Upload a CSV or Excel file — every row is validated before it
+      touches your ledger.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-dark" href="{{ url_for('sales.import_template') }}">⇩ Download CSV template</a>
+    <a class="btn btn-dark" href="{{ url_for('sales.transactions') }}">← Ledger</a>
+  </div>
+</header>
+
+<section class="import-grid">
+  <article class="card">
+    <header class="panel-head"><div><span class="eyebrow">UPLOAD</span><h2>Choose a file</h2></div></header>
+    <form method="post" action="{{ url_for('sales.import_upload') }}" enctype="multipart/form-data" class="dropzone">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <span class="dz-icon">⇧</span>
+      <p><strong>Drop a .csv or .xlsx file</strong><br><span class="muted small">or pick one from your computer</span></p>
+      <input type="file" name="file" accept=".csv,.xlsx,.xlsm" required>
+      <button class="btn btn-primary" type="submit">Import records →</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <header class="panel-head"><div><span class="eyebrow">FORMAT</span><h2>Expected columns</h2></div></header>
+    <div class="code-panel">
+      <div class="code-chrome"><i></i><i></i><i></i><span>template.csv</span></div>
+      <pre>transaction_ref, company_name, product_name,
+transaction_date, sales_amount, category, payment_status</pre>
+    </div>
+    <ul class="check-list">
+      <li>Dates: <span class="mono">2026-12-18</span> or <span class="mono">18-12-2026</span></li>
+      <li>Amounts may contain <span class="mono">₹</span> and commas</li>
+      <li>Missing category → <strong>General</strong>, missing status → <strong>Paid</strong></li>
+      <li>Duplicate <span class="mono">transaction_ref</span> rows are skipped, never overwritten</li>
+      <li>Unknown companies are created automatically</li>
+    </ul>
+  </article>
+</section>
+
+{% endblock %}
